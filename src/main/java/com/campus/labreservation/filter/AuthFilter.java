@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -62,13 +63,16 @@ public class AuthFilter implements Filter {
         HttpServletResponse res = (HttpServletResponse) response;
 
         req.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        res.setCharacterEncoding(StandardCharsets.UTF_8.name());
 
         String ctx = req.getContextPath();
         String uri = req.getRequestURI();
         String path = (ctx != null && !ctx.isEmpty() && uri.startsWith(ctx))
                 ? uri.substring(ctx.length())
                 : uri;
+
+        if (!isBinaryStaticPath(path)) {
+            res.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        }
 
         if (isPublicPath(path)) {
             chain.doFilter(request, response);
@@ -118,6 +122,23 @@ public class AuthFilter implements Filter {
     @Override
     public void destroy() {
         // No cleanup required
+    }
+
+    /**
+     * Checks whether the given application-relative path serves binary static assets
+     * that must not receive a forced text character encoding header.
+     */
+    public static boolean isBinaryStaticPath(String path) {
+        if (path == null) {
+            return false;
+        }
+        if ("/favicon.ico".equals(path)) {
+            return true;
+        }
+        if (path.startsWith("/images/")) {
+            return !path.toLowerCase(Locale.ROOT).endsWith(".svg");
+        }
+        return path.startsWith("/uploads/");
     }
 
     /**

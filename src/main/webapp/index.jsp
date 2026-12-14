@@ -1,14 +1,13 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" %>
 <%
     if (session != null && session.getAttribute("loggedUser") != null) {
         response.sendRedirect(request.getContextPath() + "/home");
         return;
     }
     String ctx = request.getContextPath();
-    request.setAttribute("metaTitle", "SE432 Lab & Equipment Reservation System");
+    request.setAttribute("metaTitle", "UniLab Reserve — Campus Lab Reservation System");
     request.setAttribute("metaDescription", "Official university portal for reserving laboratories, GPU workstations, scientific equipment, and research meeting rooms.");
-%>
-<!DOCTYPE html>
+%><!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">

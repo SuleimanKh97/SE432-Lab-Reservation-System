@@ -125,6 +125,46 @@ class RoleBasedAccessControlTest {
     }
 
     @Test
+    void binaryStaticPathsSkipResponseCharacterEncoding() throws Exception {
+        assertTrue(AuthFilter.isBinaryStaticPath("/images/og-preview.png"));
+        assertTrue(AuthFilter.isBinaryStaticPath("/favicon.ico"));
+        assertTrue(AuthFilter.isBinaryStaticPath("/uploads/lab.png"));
+        assertFalse(AuthFilter.isBinaryStaticPath("/login"));
+        assertFalse(AuthFilter.isBinaryStaticPath("/images/logo.svg"));
+
+        AtomicReference<String> redirected = new AtomicReference<>();
+        AtomicInteger errorCode = new AtomicInteger(0);
+        AtomicReference<String> encoding = new AtomicReference<>();
+
+        authFilter.doFilter(
+                mockRequest("/app", "/app/images/og-preview.png", null),
+                mockResponse(redirected, errorCode, encoding),
+                (req, res) -> {});
+        assertNull(encoding.get(), "Binary image response must not force UTF-8 charset");
+
+        encoding.set(null);
+        authFilter.doFilter(
+                mockRequest("/app", "/app/favicon.ico", null),
+                mockResponse(redirected, errorCode, encoding),
+                (req, res) -> {});
+        assertNull(encoding.get(), "favicon.ico response must not force UTF-8 charset");
+
+        encoding.set(null);
+        authFilter.doFilter(
+                mockRequest("/app", "/app/login", null),
+                mockResponse(redirected, errorCode, encoding),
+                (req, res) -> {});
+        assertEquals("UTF-8", encoding.get(), "HTML routes must keep UTF-8 charset");
+
+        encoding.set(null);
+        authFilter.doFilter(
+                mockRequest("/app", "/app/images/logo.svg", null),
+                mockResponse(redirected, errorCode, encoding),
+                (req, res) -> {});
+        assertEquals("UTF-8", encoding.get(), "SVG routes must keep UTF-8 charset");
+    }
+
+    @Test
     void roleRouteMatrixEnforcedStrictlyAcrossAllFourRoles() throws Exception {
         // STUDENT
         assertTrue(AuthFilter.isAuthorized("/student/home", User.ROLE_STUDENT));
@@ -343,6 +383,12 @@ class RoleBasedAccessControlTest {
 
     private static HttpServletResponse mockResponse(final AtomicReference<String> redirectTarget,
                                                     final AtomicInteger errorCode) {
+        return mockResponse(redirectTarget, errorCode, null);
+    }
+
+    private static HttpServletResponse mockResponse(final AtomicReference<String> redirectTarget,
+                                                    final AtomicInteger errorCode,
+                                                    final AtomicReference<String> characterEncoding) {
         return (HttpServletResponse) Proxy.newProxyInstance(
                 HttpServletResponse.class.getClassLoader(),
                 new Class<?>[]{HttpServletResponse.class},
@@ -353,6 +399,11 @@ class RoleBasedAccessControlTest {
                             return null;
                         case "sendError":
                             errorCode.set((Integer) args[0]);
+                            return null;
+                        case "setCharacterEncoding":
+                            if (characterEncoding != null) {
+                                characterEncoding.set((String) args[0]);
+                            }
                             return null;
                         default:
                             return null;

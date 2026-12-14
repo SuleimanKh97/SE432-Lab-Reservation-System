@@ -43,7 +43,7 @@
     }
 
     String metaCanonicalUrl = metaBaseUrl + metaRelPath;
-    String metaOgImageUrl = metaBaseUrl + "/images/og-preview.png?v=2";
+    String metaOgImageUrl = metaBaseUrl + "/images/og-preview.png";
 
     String metaTitleAttr = (String) request.getAttribute("metaTitle");
     String metaTitle = (metaTitleAttr != null && !metaTitleAttr.trim().isEmpty())
@@ -72,7 +72,12 @@
     <meta property="og:title" content="<%= escMetaTitle %>">
     <meta property="og:description" content="<%= escMetaDescription %>">
     <meta property="og:url" content="<%= escMetaCanonicalUrl %>">
-    <meta property="og:image" content="<%= escMetaOgImageUrl %>">
+    <meta property="og:image" content="<%= escMetaOgImageUrl %>"><% if (metaOgImageUrl.startsWith("https://")) { %>
+    <meta property="og:image:secure_url" content="<%= escMetaOgImageUrl %>"><% } %>
+    <meta itemprop="name" content="<%= escMetaTitle %>">
+    <meta itemprop="description" content="<%= escMetaDescription %>">
+    <meta itemprop="image" content="<%= escMetaOgImageUrl %>">
+    <link rel="image_src" href="<%= escMetaOgImageUrl %>">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
