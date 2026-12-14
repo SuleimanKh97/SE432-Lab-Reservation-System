@@ -1,118 +1,176 @@
-<%@ page contentType="text/html;charset=UTF-8" %>
-<%@ page import="java.util.List" %>
-<%@ page import="com.campus.eventsystem.model.Event" %>
-<%@ page import="com.campus.eventsystem.model.User" %>
-<%@ page import="com.campus.eventsystem.dao.RatingDAO" %>
-
-<%
-    User user = (User) session.getAttribute("loggedUser");
-    if (user == null) {
-        response.sendRedirect(request.getContextPath() + "/login");
-        return;
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.time.LocalDateTime" %>
+<%@ page import="com.campus.labreservation.model.*" %>
+<%@ page import="com.campus.labreservation.util.ValidationUtil" %>
+<%!
+    private String resStatusBadge(String s) {
+        if (Reservation.STATUS_APPROVED.equals(s)) return "badge-approved";
+        if (Reservation.STATUS_PENDING_APPROVAL.equals(s)) return "badge-pending";
+        if (Reservation.STATUS_REJECTED.equals(s)) return "badge-rejected";
+        if (Reservation.STATUS_COMPLETED.equals(s)) return "badge-completed";
+        return "badge-cancelled";
     }
-    RatingDAO ratingDAO = new RatingDAO();
+    private String formatLabel(String s) {
+        return s == null ? "" : s.replace('_', ' ');
+    }
 %>
+<%
+    String ctx = request.getContextPath();
+    request.setAttribute("activeNav", "my-reservations");
 
+    @SuppressWarnings("unchecked")
+    List<Reservation> reservations = (List<Reservation>) request.getAttribute("reservations");
+    if (reservations == null) reservations = Collections.emptyList();
+
+    @SuppressWarnings("unchecked")
+    Map<Integer, List<ReservationApprovalHistory>> historyMap =
+            (Map<Integer, List<ReservationApprovalHistory>>) request.getAttribute("historyMap");
+
+    String success = (String) request.getAttribute("success");
+    if (success == null) success = request.getParameter("success");
+    String error = (String) request.getAttribute("error");
+    if (error == null) error = request.getParameter("error");
+
+    LocalDateTime now = LocalDateTime.now();
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Reservations</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <title>My reservations — UniLab Reserve</title>
+    <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 
+<jsp:include page="/views/includes/navbar.jsp"/>
+
 <div class="page-header">
     <div class="page-header-inner">
-        <h1>My Reservations</h1>
-        <p>Your booked events and ratings</p>
+        <div>
+            <h1>My reservations</h1>
+            <p>Track approval status, review audit logs, and manage upcoming university resource reservations.</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="<%= ctx %>/resources" class="btn btn-primary">+ New reservation</a>
+        </div>
     </div>
 </div>
 
 <div class="container">
-    <div class="table-card">
+    <% if (success != null && !success.trim().isEmpty()) { %>
+        <div class="alert alert-success">
+            <%= "submitted".equals(success) ? "Reservation submitted. Current status is Pending Approval."
+                : ("cancelled".equals(success) ? "Reservation cancelled. The time slot has been released."
+                : ValidationUtil.escapeHtml(success)) %>
+        </div>
+    <% } %>
+    <% if (error != null && !error.trim().isEmpty()) { %>
+        <div class="alert alert-error"><%= ValidationUtil.escapeHtml(error) %></div>
+    <% } %>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>Reservation history (<%= reservations.size() %>)</h2>
+        </div>
         <div class="table-scroll">
-            <table>
+            <% if (reservations.isEmpty()) { %>
+                <div class="empty-state">
+                    <h3>No reservations recorded</h3>
+                    <p>Search available laboratories, computer workstations, scientific equipment, and meeting rooms to request a time slot.</p>
+                    <a href="<%= ctx %>/resources" class="btn btn-primary">Browse resources</a>
+                </div>
+            <% } else { %>
+            <table class="responsive-table">
                 <thead>
                     <tr>
-                        <th>Event</th>
-                        <th>Date</th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Cancel</th>
-                        <th>Rate</th>
+                        <th>Resource</th>
+                        <th>Date &amp; Time</th>
+                        <th>Purpose</th>
+                        <th>Status &amp; Details</th>
+                        <th>History</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                <%
-                    List<Event> events = (List<Event>) request.getAttribute("events");
-                    if (events != null && !events.isEmpty()) {
-                        for (Event e : events) {
-                            String evtStatus = e.getEventStatus() != null ? e.getEventStatus() : "";
-                            boolean canRate = ("COMPLETED".equalsIgnoreCase(evtStatus) || "EXPIRED".equalsIgnoreCase(evtStatus))
-                                              && !ratingDAO.hasRated(user.getId(), e.getId());
-                            boolean canCancel = "UPCOMING".equalsIgnoreCase(evtStatus);
+                <% for (Reservation r : reservations) {
+                    boolean cancellableStatus = Reservation.STATUS_PENDING_APPROVAL.equals(r.getStatus())
+                            || Reservation.STATUS_APPROVED.equals(r.getStatus());
+                    boolean inFuture = r.getReservationDate() != null && r.getStartTime() != null
+                            && LocalDateTime.of(r.getReservationDate(), r.getStartTime()).isAfter(now);
+                    boolean canCancel = cancellableStatus && inFuture;
 
-                            String badgeClass = "badge-upcoming";
-                            if ("COMPLETED".equalsIgnoreCase(evtStatus)) badgeClass = "badge-completed";
-                            else if ("EXPIRED".equalsIgnoreCase(evtStatus)) badgeClass = "badge-expired";
+                    List<ReservationApprovalHistory> hist = (historyMap != null) ? historyMap.get(r.getId()) : null;
                 %>
                     <tr>
                         <td>
-                            <a href="${pageContext.request.contextPath}/event-detail?id=<%= e.getId() %>" style="font-weight:600;color:var(--primary);text-decoration:none;"><%= e.getTitle() %></a>
-                            <div style="font-size:0.82rem;color:var(--text-muted);max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= e.getDescription() %></div>
+                            <a href="<%= ctx %>/resources/detail?id=<%= r.getResourceId() %>">
+                                <strong><%= ValidationUtil.escapeHtml(r.getResourceName() != null ? r.getResourceName() : "Resource #" + r.getResourceId()) %></strong>
+                            </a>
+                            <div class="cell-sub">
+                                <%= formatLabel(r.getResourceType()) %>
+                                <% if (r.getResourceLocation() != null && !r.getResourceLocation().isEmpty()) { %>
+                                    &bull; <%= ValidationUtil.escapeHtml(r.getResourceLocation()) %>
+                                <% } %>
+                            </div>
                         </td>
-                        <td><%= e.getDate() %></td>
-                        <td><%= e.getType() %></td>
-                        <td><span class="badge <%= badgeClass %>"><%= evtStatus %></span></td>
+                        <td class="mono">
+                            <strong><%= r.getReservationDate() %></strong><br>
+                            <%= r.getStartTime() %>–<%= r.getEndTime() %>
+                        </td>
+                        <td class="cell-purpose"><%= ValidationUtil.escapeHtml(r.getPurpose()) %></td>
                         <td>
-                            <% if (canCancel) { %>
-                                <a class="action-link action-link-danger" href="${pageContext.request.contextPath}/cancel-reservation?eventId=<%= e.getId() %>">Cancel</a>
-                            <% } else { %>
-                                <span style="color:var(--text-muted);font-size:0.82rem;">-</span>
+                            <span class="badge <%= resStatusBadge(r.getStatus()) %>"><%= formatLabel(r.getStatus()) %></span>
+                            <% if (Reservation.STATUS_REJECTED.equals(r.getStatus()) && r.getRejectionReason() != null && !r.getRejectionReason().isEmpty()) { %>
+                                <div class="field-error mt-xs">
+                                    Reason: <%= ValidationUtil.escapeHtml(r.getRejectionReason()) %>
+                                </div>
                             <% } %>
                         </td>
                         <td>
-                            <% if (canRate) { %>
-                            <form action="${pageContext.request.contextPath}/rate-event" method="post" style="display:flex;align-items:center;gap:0.4rem;">
-                                <input type="hidden" name="eventId" value="<%= e.getId() %>">
-                                <select name="rating" style="max-width:60px;padding:0.3rem;">
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                    <option value="5">5</option>
-                                </select>
-                                <input type="text" name="comment" placeholder="Comment" style="max-width:120px;padding:0.3rem 0.5rem;">
-                                <button type="submit" style="padding:0.3rem 0.7rem;font-size:0.78rem;">Rate</button>
-                            </form>
-                            <% } else if (ratingDAO.hasRated(user.getId(), e.getId())) { %>
-                                <span class="badge badge-open">Rated</span>
+                            <% if (hist != null && !hist.isEmpty()) { %>
+                                <button type="button" class="history-toggle" data-history-toggle="hist-<%= r.getId() %>">
+                                    View log (<%= hist.size() %>)
+                                </button>
+                                <ul id="hist-<%= r.getId() %>" class="history-list hidden">
+                                    <% for (ReservationApprovalHistory h : hist) { %>
+                                        <li>
+                                            <strong><%= formatLabel(h.getNewStatus()) %></strong>
+                                            <% if (h.getActionByName() != null) { %> by <%= ValidationUtil.escapeHtml(h.getActionByName()) %><% } %>
+                                            <% if (h.getNotes() != null && !h.getNotes().isEmpty()) { %>
+                                                <div class="cell-sub"><%= ValidationUtil.escapeHtml(h.getNotes()) %></div>
+                                            <% } %>
+                                            <% if (h.getActionAt() != null) { %>
+                                                <div class="cell-sub mono"><%= h.getActionAt() %></div>
+                                            <% } %>
+                                        </li>
+                                    <% } %>
+                                </ul>
                             <% } else { %>
-                                <span style="color:var(--text-muted);font-size:0.82rem;">-</span>
+                                <span class="cell-sub">—</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <% if (canCancel) { %>
+                                <form action="<%= ctx %>/reservations/cancel" method="post" class="inline-form-inline"
+                                      onsubmit="return confirm('Cancel this reservation? The time slot will become available to other users.');">
+                                    <input type="hidden" name="reservationId" value="<%= r.getId() %>">
+                                    <button type="submit" class="btn btn-sm btn-danger">Cancel reservation</button>
+                                </form>
+                            <% } else { %>
+                                <span class="cell-sub">—</span>
                             <% } %>
                         </td>
                     </tr>
-                <%
-                        }
-                    }
-                %>
+                <% } %>
                 </tbody>
             </table>
-
-            <% if (events == null || events.isEmpty()) { %>
-            <div style="text-align:center;padding:3rem 2rem;color:var(--text-muted);">
-                <p>No reservations yet</p>
-            </div>
             <% } %>
-        </div>
-
-        <div class="card-footer">
-            <a class="back-link" href="${pageContext.request.contextPath}/student/home">Back to Dashboard</a>
         </div>
     </div>
 </div>
 
+<script src="<%= ctx %>/js/app.js"></script>
 </body>
 </html>

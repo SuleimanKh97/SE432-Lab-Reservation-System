@@ -1,0 +1,28 @@
+# Version control & IDE metadata
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+.classpath
+.project
+.settings
+
+# Local build outputs & Maven wrapper (builder image provides Maven 3.9)
+target
+.mvn
+mvnw
+mvnw.cmd
+
+# Documentation, database init scripts, deployment manifests & secrets
+*.md
+campus_lab_db.sql
+LICENSE
+render.yaml
+.env
+.env.*
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.log

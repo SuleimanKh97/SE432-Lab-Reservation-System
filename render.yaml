@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: se432-lab-reservation
+    runtime: docker
+    plan: free
+    autoDeployTrigger: commit
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: "campus_lab_db"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL_MODE
+        value: "VERIFY_IDENTITY"
+      - key: LAB_UPLOAD_DIR
+        value: "/tmp/campus-lab-uploads"
+      - key: TZ
+        value: "UTC"
