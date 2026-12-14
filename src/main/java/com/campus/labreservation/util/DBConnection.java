@@ -112,7 +112,7 @@ public final class DBConnection {
         if (explicitlyConfigured) {
             return configuredUser;
         }
-        return resolveSetting("DB_USER", DEFAULT_USER);
+        return resolveTrimmedSetting("DB_USER", DEFAULT_USER);
     }
 
     public static String getPassword() {
@@ -137,7 +137,15 @@ public final class DBConnection {
                 throw new SQLException("JDBC Driver class not found: " + driver, e);
             }
         }
-        return DriverManager.getConnection(getUrl(), getUser(), getPassword());
+        String url = getUrl();
+        String user = getUser();
+        try {
+            return DriverManager.getConnection(url, user, getPassword());
+        } catch (SQLException e) {
+            System.err.println("[DBConnection] Connection failed to " + url + " as user '" + user
+                    + "' (SQLState=" + e.getSQLState() + ", ErrorCode=" + e.getErrorCode() + "): " + e.getMessage());
+            throw e;
+        }
     }
 
     private static String resolveSetting(String key, String defaultValue) {

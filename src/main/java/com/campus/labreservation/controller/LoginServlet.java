@@ -68,6 +68,9 @@ public class LoginServlet extends HttpServlet {
 
             resp.sendRedirect(req.getContextPath() + "/home");
         } catch (SQLException e) {
+            System.err.println("[LoginServlet] Database error during login (SQLState=" + e.getSQLState()
+                    + ", ErrorCode=" + e.getErrorCode() + "): " + e.getMessage());
+            e.printStackTrace(System.err);
             req.setAttribute("error", "Unable to sign in right now due to a database error. Please try again.");
             req.getRequestDispatcher("/views/login.jsp").forward(req, resp);
         }
