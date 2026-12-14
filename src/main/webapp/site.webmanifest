@@ -1,0 +1,21 @@
+{
+  "name": "UniLab Reserve — Lab & Equipment Reservation System",
+  "short_name": "UniLab Reserve",
+  "description": "Reserve university laboratories, GPU workstations, scientific instruments, and meeting rooms.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#002FA7",
+  "background_color": "#F7F7F8",
+  "icons": [
+    {
+      "src": "/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

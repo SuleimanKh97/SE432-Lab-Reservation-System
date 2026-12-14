@@ -12,6 +12,8 @@
     String logout = request.getParameter("logout");
     String success = (String) request.getAttribute("success");
     String emailVal = request.getParameter("email") != null ? request.getParameter("email") : "";
+    request.setAttribute("metaTitle", "Sign In — SE432 Lab & Equipment Reservation System");
+    request.setAttribute("metaDescription", "Sign in with your university account to reserve laboratories, GPU workstations, scientific equipment, and research meeting rooms.");
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,6 +21,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in — UniLab Reserve</title>
+    <jsp:include page="/views/includes/meta.jsp"/>
     <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>

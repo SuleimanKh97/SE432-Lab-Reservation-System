@@ -71,6 +71,12 @@ class RoleBasedAccessControlTest {
         assertTrue(AuthFilter.isPublicPath("/register"));
         assertTrue(AuthFilter.isPublicPath("/css/style.css"));
         assertTrue(AuthFilter.isPublicPath("/js/app.js"));
+        assertTrue(AuthFilter.isPublicPath("/images/og-preview.png"));
+        assertTrue(AuthFilter.isPublicPath("/images/apple-touch-icon.png"));
+        assertTrue(AuthFilter.isPublicPath("/favicon.svg"));
+        assertTrue(AuthFilter.isPublicPath("/favicon.ico"));
+        assertTrue(AuthFilter.isPublicPath("/site.webmanifest"));
+        assertTrue(AuthFilter.isPublicPath("/robots.txt"));
         assertTrue(AuthFilter.isPublicPath("/uploads/lab.png"));
 
         assertFalse(AuthFilter.isPublicPath("/resources"));
@@ -87,6 +93,27 @@ class RoleBasedAccessControlTest {
         authFilter.doFilter(pubReq, pubResp, (req, res) -> chainCalled.set(true));
         assertTrue(chainCalled.get());
         assertNull(redirected.get());
+
+        // Metadata and crawler assets pass filter chain without session or redirect
+        String[] crawlerPaths = {
+                "/app/images/og-preview.png",
+                "/app/images/apple-touch-icon.png",
+                "/app/favicon.svg",
+                "/app/favicon.ico",
+                "/app/site.webmanifest",
+                "/app/robots.txt"
+        };
+        for (String crawlerPath : crawlerPaths) {
+            chainCalled.set(false);
+            redirected.set(null);
+            errorCode.set(0);
+            authFilter.doFilter(
+                    mockRequest("/app", crawlerPath, null),
+                    mockResponse(redirected, errorCode),
+                    (req, res) -> chainCalled.set(true));
+            assertTrue(chainCalled.get(), "Expected public crawler access for " + crawlerPath);
+            assertNull(redirected.get(), "Expected no redirect for " + crawlerPath);
+        }
 
         // Protected request without session redirects to /login
         chainCalled.set(false);

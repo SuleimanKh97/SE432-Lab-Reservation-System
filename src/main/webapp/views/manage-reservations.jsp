@@ -48,6 +48,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage reservations — UniLab Reserve</title>
+    <jsp:include page="/views/includes/meta.jsp"/>
     <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>

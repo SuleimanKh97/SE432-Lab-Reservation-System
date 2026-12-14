@@ -5,6 +5,8 @@
         return;
     }
     String ctx = request.getContextPath();
+    request.setAttribute("metaTitle", "SE432 Lab & Equipment Reservation System");
+    request.setAttribute("metaDescription", "Official university portal for reserving laboratories, GPU workstations, scientific equipment, and research meeting rooms.");
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,6 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UniLab Reserve — University Laboratory &amp; Equipment Reservation System</title>
+    <jsp:include page="/views/includes/meta.jsp"/>
     <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body class="landing-body">

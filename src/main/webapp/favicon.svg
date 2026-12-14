@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="UniLab Reserve">
+  <rect width="64" height="64" fill="#002FA7"/>
+  <path fill="#FFFFFF" d="M10 14h6v16c0 3.6 1.6 5 4 5s4-1.4 4-5V14h6v16.5C30 37 26.2 40.5 20 40.5S10 37 10 30.5V14zm25 0h6v20.5h13V40H35V14z"/>
+  <rect x="10" y="47" width="44" height="3" fill="#FFFFFF"/>
+</svg>

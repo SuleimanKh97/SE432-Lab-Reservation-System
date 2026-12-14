@@ -17,6 +17,8 @@
     String facultyVal = request.getParameter("faculty") != null ? request.getParameter("faculty") : "";
     String departmentVal = request.getParameter("department") != null ? request.getParameter("department") : "";
     String roleVal = request.getParameter("role") != null ? request.getParameter("role") : "STUDENT";
+    request.setAttribute("metaTitle", "Create Account — SE432 Lab & Equipment Reservation System");
+    request.setAttribute("metaDescription", "Register as a student or faculty member to reserve university laboratories, GPU workstations, scientific equipment, and meeting rooms.");
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,6 +26,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create account — UniLab Reserve</title>
+    <jsp:include page="/views/includes/meta.jsp"/>
     <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>

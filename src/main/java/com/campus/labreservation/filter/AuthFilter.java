@@ -130,8 +130,15 @@ public class AuthFilter implements Filter {
         if ("/login".equals(path) || "/register".equals(path)) {
             return true;
         }
+        if ("/favicon.svg".equals(path)
+                || "/favicon.ico".equals(path)
+                || "/site.webmanifest".equals(path)
+                || "/robots.txt".equals(path)) {
+            return true;
+        }
         return path.startsWith("/css/")
                 || path.startsWith("/js/")
+                || path.startsWith("/images/")
                 || path.startsWith("/uploads/");
     }
 
