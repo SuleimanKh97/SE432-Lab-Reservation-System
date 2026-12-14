@@ -22,7 +22,7 @@
 <div class="landing-nav-wrap">
     <header class="landing-nav">
         <a href="<%= ctx %>/" class="navbar-brand">
-            <span class="brand-mark">UL</span>
+            <span class="brand-mark"><img src="<%= ctx %>/images/logo.svg?v=2" alt="UniLab Reserve logo" class="brand-mark-logo" width="36" height="36"></span>
             <span class="brand-stack">
                 <span>UniLab Reserve</span>
                 <span class="brand-sub">University Facilities Registry</span>

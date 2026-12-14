@@ -43,7 +43,7 @@
     }
 
     String metaCanonicalUrl = metaBaseUrl + metaRelPath;
-    String metaOgImageUrl = metaBaseUrl + "/images/og-preview.png";
+    String metaOgImageUrl = metaBaseUrl + "/images/og-preview.png?v=2";
 
     String metaTitleAttr = (String) request.getAttribute("metaTitle");
     String metaTitle = (metaTitleAttr != null && !metaTitleAttr.trim().isEmpty())
@@ -85,6 +85,9 @@
     <meta name="twitter:image" content="<%= escMetaOgImageUrl %>">
     <meta name="twitter:image:alt" content="SE432 University Lab and Equipment Reservation System">
 
-    <link rel="icon" type="image/svg+xml" href="<%= escMetaCtx %>/favicon.svg">
-    <link rel="apple-touch-icon" sizes="180x180" href="<%= escMetaCtx %>/images/apple-touch-icon.png">
-    <link rel="manifest" href="<%= escMetaCtx %>/site.webmanifest">
+    <link rel="icon" href="<%= escMetaCtx %>/favicon.ico?v=2" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="<%= escMetaCtx %>/favicon.svg?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="<%= escMetaCtx %>/images/favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="<%= escMetaCtx %>/images/favicon-16x16.png?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="<%= escMetaCtx %>/images/apple-touch-icon.png?v=2">
+    <link rel="manifest" href="<%= escMetaCtx %>/site.webmanifest?v=2">
